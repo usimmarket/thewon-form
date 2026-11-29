@@ -12,8 +12,8 @@
   },
   "fields": {
     "addr_line1_p1_1": {
-      "x": 158,
-      "y": 192,
+      "x": 162.23,
+      "y": 157.34,
       "size": 10,
       "page": 1,
       "source": [
@@ -22,8 +22,8 @@
       "type": "text"
     },
     "apply_date_p1_2": {
-      "x": 262,
-      "y": 1510,
+      "x": 262.01,
+      "y": 1521.69,
       "size": 11,
       "page": 1,
       "source": [
@@ -32,8 +32,8 @@
       "type": "text"
     },
     "autopay_birth_p1_3": {
-      "x": 807,
-      "y": 327,
+      "x": 734.23,
+      "y": 196.69,
       "size": 10,
       "page": 1,
       "source": [
@@ -42,8 +42,8 @@
       "type": "text"
     },
     "autopay_number_p1_4": {
-      "x": 688,
-      "y": 371,
+      "x": 577.04,
+      "y": 233.86,
       "size": 10,
       "page": 1,
       "source": [
@@ -52,19 +52,19 @@
       "type": "text"
     },
     "autopay_exp_p1_5": {
-      "x": 1035,
-      "y": 371,
-      "size": 10,
+      "x": 946.0,
+      "y": 231.68,
+      "size": 9,
       "page": 1,
       "source": [
-        "autopay_exp"
+        "autopay_exp_yy"
       ],
       "type": "text"
     },
     "autopay_org_p1_6": {
-      "x": 307,
-      "y": 371,
-      "size": 11,
+      "x": 282.31,
+      "y": 233.86,
+      "size": 10,
       "page": 1,
       "source": [
         "autopay_org"
@@ -72,8 +72,8 @@
       "type": "text"
     },
     "birth_p1_7": {
-      "x": 822,
-      "y": 102,
+      "x": 745.15,
+      "y": 75.35,
       "size": 10,
       "page": 1,
       "source": [
@@ -82,9 +82,9 @@
       "type": "text"
     },
     "mvno_name_p1_8": {
-      "x": 1008,
-      "y": 621,
-      "size": 10,
+      "x": 987.48,
+      "y": 606.66,
+      "size": 9,
       "page": 1,
       "source": [
         "mvno_name"
@@ -92,9 +92,9 @@
       "type": "text"
     },
     "plan_p1_9": {
-      "x": 158,
-      "y": 145,
-      "size": 10,
+      "x": 160.05,
+      "y": 385.82,
+      "size": 9,
       "page": 1,
       "source": [
         "plan"
@@ -102,18 +102,18 @@
       "type": "text"
     },
     "port_number_p1_10": {
-      "x": 218,
-      "y": 623,
-      "size": 15,
+      "x": 297.59,
+      "y": 606.66,
+      "size": 12,
       "page": 1,
       "source": [
-        "port_number"
+        "port_number_mid"
       ],
       "type": "text"
     },
     "sim_serial_p1_11": {
-      "x": 162,
-      "y": 237,
+      "x": 160.05,
+      "y": 433.27,
       "size": 11,
       "page": 1,
       "source": [
@@ -132,8 +132,8 @@
       "type": "text"
     },
     "wish4_p1_13": {
-      "x": 233,
-      "y": 281,
+      "x": 701.48,
+      "y": 431.74,
       "size": 11,
       "page": 1,
       "source": [
@@ -142,9 +142,9 @@
       "type": "text"
     },
     "seller_name_p1_14": {
-      "x": 799,
-      "y": -2,
-      "size": 12,
+      "x": 766.98,
+      "y": -46.0,
+      "size": 11,
       "page": 1,
       "source": [
         "seller_name"
@@ -152,8 +152,8 @@
       "type": "text"
     },
     "subscriber_name_p1_15": {
-      "x": 157,
-      "y": 86,
+      "x": 160.05,
+      "y": 62.66,
       "size": 8,
       "page": 1,
       "source": [
@@ -162,8 +162,8 @@
       "type": "text"
     },
     "subscriber_name_p1_16": {
-      "x": 281,
-      "y": 314,
+      "x": 269.21,
+      "y": 184.01,
       "size": 8,
       "page": 1,
       "source": [
@@ -260,42 +260,62 @@
         "contract_join_month"
       ],
       "type": "text"
+    },
+    "port_number_last_p1_26": {
+      "x": 432.95,
+      "y": 606.66,
+      "size": 12,
+      "page": 1,
+      "source": [
+        "port_number_last"
+      ],
+      "type": "text"
+    },
+    "autopay_exp_mm_p1_27": {
+      "x": 998.4,
+      "y": 231.68,
+      "size": 9,
+      "page": 1,
+      "source": [
+        "autopay_exp_mm"
+      ],
+      "type": "text"
     }
   },
   "vmap": {
     "join_type:new": {
-      "x": 39,
-      "y": 24,
+      "x": 37.35,
+      "y": 9.31,
       "size": 12,
       "page": 1
     },
     "join_type:port": {
-      "x": 145,
-      "y": 24,
+      "x": 143.68,
+      "y": 9.31,
       "size": 12,
       "page": 1
     },
     "prev_carrier:sk": {
-      "x": 740,
-      "y": 621,
+      "x": 740.56,
+      "y": 613.43,
       "size": 12,
       "page": 1
     },
     "prev_carrier:kt": {
-      "x": 800,
-      "y": 621,
+      "x": 795.25,
+      "y": 613.43,
       "size": 12,
       "page": 1
     },
     "prev_carrier:lg u+": {
-      "x": 854,
-      "y": 621,
+      "x": 846.45,
+      "y": 613.43,
       "size": 12,
       "page": 1
     },
     "prev_carrier:mvno": {
-      "x": 926,
-      "y": 621,
+      "x": 912.49,
+      "y": 613.43,
       "size": 12,
       "page": 1
     }
