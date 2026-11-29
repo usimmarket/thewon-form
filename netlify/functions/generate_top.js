@@ -338,6 +338,24 @@ exports.handler = async (event) => {
   normalizeAutopay(data);
   deriveContractFields(data);
 
+  // 2026.11 1페이지: 양식에 인쇄된 010 및 하이픈과 년/월에 맞춰 출력값만 분리.
+  // 기존 입력값과 2페이지 약정형 요금제 계산은 변경하지 않는다.
+  const isPort = String(data.join_type || '').toLowerCase() === 'port';
+  const portDigits = String(data.port_number || '').replace(/\D/g, '');
+  const portParts = portDigits.match(/^010(\d{3,4})(\d{4})$/);
+  if (isPort && portDigits && !portParts) {
+    return { statusCode:400, headers:{'Access-Control-Allow-Origin':'*'},
+      body:'번호이동 전화번호를 010으로 시작하는 휴대전화 번호로 입력해 주세요.' };
+  }
+  data.port_number_mid = isPort && portParts ? portParts[1] : '';
+  data.port_number_last = isPort && portParts ? portParts[2] : '';
+  if (!isPort) { data.prev_carrier = ''; data.mvno_name = ''; }
+  const exp = String(data.autopay_exp || '').match(/^(\d{2}|\d{4})[\/\s-]+(\d{1,2})$/);
+  const isCard = String(data.autopay_method || '').toLowerCase() === 'card';
+  data.autopay_exp_yy = isCard && exp ? exp[1].slice(-2) : '';
+  data.autopay_exp_mm = isCard && exp ? exp[2].padStart(2, '0') : '';
+
+
   // 경로
   const __fn = __dirname;                        // <repo>/netlify/functions
   const repoRoot = path.resolve(__fn, '../../'); // <repo>/
@@ -425,7 +443,22 @@ exports.handler = async (event) => {
       const page = pdfDoc.getPage((s.p||1)-1);
       const wantsMalgun = (s.font||'').toLowerCase().includes('malgun');
       const font = (wantsMalgun && malgun) ? malgun : helv;
-      if (WRAP_CONFIG[key]) {
+      if ((s.p||1) === 1 && key === 'plan') {
+        // 신규 1페이지의 요금제 칸은 폭이 좁아져 긴 이름만 2줄로 표시.
+        const t = String(v ?? '');
+        const size = s.size || 10;
+        const maxWidth = 160; // PDF pt: 요금제 칸의 실제 사용 가능 폭
+        const ptX = toPtX(page, s.x), ptY = toPtY(page, s.y);
+        const lines = splitToLinesNoEllipsis(t, font, size, maxWidth);
+        if (lines.length === 2) {
+          lines.forEach((line, i) => page.drawText(line.trim(), {
+            x:ptX, y:ptY + 6 - i * 10, size, font, color:rgb(0,0,0)
+          }));
+        } else {
+          const fitted = Math.min(size, maxWidth / Math.max(font.widthOfTextAtSize(t, 1), 0.001));
+          drawText(page, font, t, s.x, s.y, fitted);
+        }
+      } else if (WRAP_CONFIG[key]) {
         drawWrapped2Lines(page, font, v, s.x, s.y, s.size||10, key);
       } else {
         drawText(page, font, v, s.x, s.y, s.size||10);
