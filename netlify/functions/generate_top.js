@@ -234,7 +234,7 @@ function parseIncoming(event) {
 
 
 
-/* ===== 약정형 요금제 8종 자동 출력 데이터 ===== */
+/* ===== 표준안내서 출력: 약정형 8종 + 무약정 할인형 2종 ===== */
 const CONTRACT_PLAN_TABLE = {
   "★약정형★ TOP 7GB+1Mbps/17,600원": {
     name:"★약정형★ TOP 7GB 기본_세이브", monthly:"35,750", period:"12개월간 11,000", periodMonths:"12", discount:"평생할인 7,150", basic:"17,600", p03:"33,000", p49:"66,000", p1012:"62,700"
@@ -259,6 +259,12 @@ const CONTRACT_PLAN_TABLE = {
   },
   "★약정형★ TOP 5G 스페셜/52,700원": {
     name:"★약정형★ TOP 5G 200GB 기본_세이브", monthly:"78,000", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 8,800", basic:"52,700", p03:"49,500", p49:"99,000", p1012:"94,050"
+  },
+  "★무약정★ TOP 7GB 기본 (밀리의서재)/9,900원": {
+    noContract:true, name:"TOP 7GB 기본 (밀리의서재)", monthly:"22,000", period:"7", periodMonths:"7", discount:"12,100", basic:"9,900", p03:"0", p49:"0", p1012:"0"
+  },
+  "★무약정★ TOP 11GB 기본 (밀리의서재)/19,800원": {
+    noContract:true, name:"TOP 11GB 기본 (밀리의서재)", monthly:"39,600", period:"7", periodMonths:"7", discount:"19,800", basic:"19,800", p03:"0", p49:"0", p1012:"0"
   }
 };
 function getContractPlanInfo(plan) {
@@ -280,7 +286,8 @@ function extractApplyMonthDay(applyDate) {
 }
 function deriveContractFields(d) {
   const info = getContractPlanInfo(d.plan);
-  d.__is_contract_plan = !!info;
+  d.__is_contract_plan = !!info; // 안내서 출력 대상
+  d.__is_no_contract_plan = !!info?.noContract;
   if (!info) {
     ['contract_plan_name','contract_monthly_fee','contract_period','contract_period_months','contract_discount','contract_basic_payment','contract_penalty_0_3','contract_penalty_4_9','contract_penalty_10_12','contract_subscriber_name','contract_phone','contract_phone_mid','contract_phone_last','contract_join_month','contract_join_day','contract_seller_name'].forEach(k=>d[k]='');
     return d;
@@ -305,6 +312,35 @@ function deriveContractFields(d) {
   d.contract_join_day = md.day;
   d.contract_seller_name = d.seller_staff_name || '';
   return d;
+}
+
+// 무약정 할인형은 기존 12개월 약정용 좌표와 섞지 않고 2페이지의 해당 칸만 채운다.
+const NO_CONTRACT_SUMMARY_KEYS = new Set([
+  'contract_plan_name', 'contract_monthly_fee', 'contract_period', 'contract_period_months',
+  'contract_discount', 'contract_basic_payment', 'contract_penalty_0_3',
+  'contract_penalty_4_9', 'contract_penalty_10_12'
+]);
+function drawNoContractSummary(page, koreanFont, numericFont, data) {
+  // 현재 A4 원본 2페이지의 물리 좌표(pt, 위쪽 원점). 기존 매핑/약정형은 변경하지 않는다.
+  const sx = page.getWidth() / 594.96;
+  const sy = page.getHeight() / 842.04;
+  const center = (value, x, baseline, font, maxSize, maxWidth) => {
+    const t = String(value ?? '');
+    const size = Math.min(maxSize * sy, maxWidth * sx / Math.max(font.widthOfTextAtSize(t, 1), 0.001));
+    page.drawText(t, { x:x*sx-font.widthOfTextAtSize(t,size)/2, y:page.getHeight()-baseline*sy,
+      size, font, color:rgb(0,0,0) });
+  };
+  // 원본 PDF에 인쇄된 12를 숫자 상자 안에서만 가리고 7로 표시.
+  page.drawRectangle({ x:316.5*sx, y:page.getHeight()-225.9*sy,
+    width:20.7*sx, height:10.0*sy, color:rgb(0.871,0.922,0.969), borderWidth:0 });
+  center(data.contract_period_months, 330, 223.9, numericFont, 10, 18);
+  center(data.contract_plan_name, 95, 244.8, koreanFont, 9.5, 132);
+  center(data.contract_monthly_fee, 221, 244.8, numericFont, 10, 70);
+  center(data.contract_discount, 341.5, 244.8, numericFont, 10, 73);
+  center(data.contract_basic_payment, 484, 244.8, numericFont, 11, 92);
+  center(data.contract_basic_payment, 484, 310.6, numericFont, 11, 92);
+  // 휴대폰 지원금 위약금 2칸, 약정형 요금제 위약금 3칸에 각각 0원 표시.
+  [380.1, 403.4, 494.3, 517.2, 540.1].forEach(y => center('0', 484, y, numericFont, 11, 92));
 }
 
 const hasNonAscii = v => /[^\x00-\x7F]/.test(String(v||''));
@@ -413,7 +449,7 @@ exports.handler = async (event) => {
   const helv = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
   // 일반 요금제는 2페이지(무선서비스 계약 표준안내서)를 제거하여 5페이지 PDF로 생성
-  // 약정형 8종 선택 시에만 2페이지를 유지하여 6페이지 PDF로 생성
+  // 약정형 8종 및 신규 무약정 할인형 2종은 2페이지를 유지하여 6페이지 PDF로 생성
   const isContractPlan = !!data.__is_contract_plan;
   if (!isContractPlan && pdfDoc.getPageCount() >= 2) {
     pdfDoc.removePage(1); // 0-index: 원본 2페이지 제거
@@ -439,6 +475,7 @@ exports.handler = async (event) => {
     const v = data[key];
     (spots||[]).forEach(s => {
       if (!isContractPlan && (s.p||1) === 2) return; // 제거된 2페이지 좌표는 출력 금지
+      if (data.__is_no_contract_plan && (s.p||1) === 2 && NO_CONTRACT_SUMMARY_KEYS.has(key)) return;
       if ((s.p||1) > pdfDoc.getPageCount()) return;
       const page = pdfDoc.getPage((s.p||1)-1);
       const wantsMalgun = (s.font||'').toLowerCase().includes('malgun');
@@ -464,6 +501,10 @@ exports.handler = async (event) => {
         drawText(page, font, v, s.x, s.y, s.size||10);
       }
     });
+  }
+
+  if (data.__is_no_contract_plan && pdfDoc.getPageCount() >= 2) {
+    drawNoContractSummary(pdfDoc.getPage(1), malgun, helv, data);
   }
 
   for (const [comp, spots] of Object.entries(mapping.checkbox || {})) {
