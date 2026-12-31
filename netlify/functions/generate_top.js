@@ -237,34 +237,34 @@ function parseIncoming(event) {
 /* ===== 표준안내서 출력: 약정형 8종 + 무약정 할인형 2종 ===== */
 const CONTRACT_PLAN_TABLE = {
   "★약정형★ TOP 7GB+1Mbps/17,600원": {
-    name:"★약정형★ TOP 7GB 기본_세이브", monthly:"35,750", period:"12개월간 11,000", periodMonths:"12", discount:"평생할인 7,150", basic:"17,600", p03:"33,000", p49:"66,000", p1012:"62,700"
+    monthly:"35,750", period:"12개월간 11,000", periodMonths:"12", discount:"평생할인 7,150", basic:"17,600", p03:"33,000", p49:"66,000", p1012:"62,700"
   },
   "★약정형★ TOP 15GB 기본 (밀리의서재)/23,100원": {
-    name:"★약정형★ TOP 15GB 기본_세이브", monthly:"44,000", period:"12개월간 11,000", periodMonths:"12", discount:"평생할인 9,900", basic:"23,100", p03:"33,000", p49:"66,000", p1012:"62,700"
+    monthly:"44,000", period:"12개월간 11,000", periodMonths:"12", discount:"평생할인 9,900", basic:"23,100", p03:"33,000", p49:"66,000", p1012:"62,700"
   },
   "★약정형★ TOP 100분15GB+3Mbps/26,400원": {
-    name:"★약정형★ TOP 15GB 100분_세이브", monthly:"56,100", period:"12개월간 11,000", periodMonths:"12", discount:"평생할인 18,700", basic:"26,400", p03:"33,000", p49:"66,000", p1012:"62,700"
+    monthly:"56,100", period:"12개월간 11,000", periodMonths:"12", discount:"평생할인 18,700", basic:"26,400", p03:"33,000", p49:"66,000", p1012:"62,700"
   },
   "★약정형★ TOP 300분15GB+3Mbps/29,700원": {
-    name:"★약정형★ TOP 15GB 300분_세이브", monthly:"60,500", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 14,300", basic:"29,700", p03:"49,500", p49:"99,000", p1012:"94,050"
+    monthly:"60,500", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 14,300", basic:"29,700", p03:"49,500", p49:"99,000", p1012:"94,050"
   },
   "★약정형★ Biz 누구나 U 659/36,300원": {
-    name:"★약정형★ TOP 11GB 기본_세이브", monthly:"65,890", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 13,090", basic:"36,300", p03:"49,500", p49:"99,000", p1012:"94,050"
+    monthly:"65,890", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 13,090", basic:"36,300", p03:"49,500", p49:"99,000", p1012:"94,050"
   },
   "★약정형★ TOP 데이터ON비디오/39,300원": {
-    name:"★약정형★ TOP 100GB 기본_세이브", monthly:"69,000", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 13,200", basic:"39,300", p03:"49,500", p49:"99,000", p1012:"94,050"
+    monthly:"69,000", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 13,200", basic:"39,300", p03:"49,500", p49:"99,000", p1012:"94,050"
   },
   "★약정형★ TOP 5G 심플/45,900원": {
-    name:"★약정형★ TOP 5G 110GB 기본_세이브", monthly:"69,000", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 6,600", basic:"45,900", p03:"49,500", p49:"99,000", p1012:"94,050"
+    monthly:"69,000", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 6,600", basic:"45,900", p03:"49,500", p49:"99,000", p1012:"94,050"
   },
   "★약정형★ TOP 5G 스페셜/52,700원": {
-    name:"★약정형★ TOP 5G 200GB 기본_세이브", monthly:"78,000", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 8,800", basic:"52,700", p03:"49,500", p49:"99,000", p1012:"94,050"
+    monthly:"78,000", period:"12개월간 16,500", periodMonths:"12", discount:"평생할인 8,800", basic:"52,700", p03:"49,500", p49:"99,000", p1012:"94,050"
   },
   "★무약정★ TOP 7GB 기본 (밀리의서재)/9,900원": {
-    noContract:true, name:"TOP 7GB 기본 (밀리의서재)", monthly:"22,000", period:"7", periodMonths:"7", discount:"12,100", basic:"9,900", p03:"0", p49:"0", p1012:"0"
+    noContract:true, monthly:"22,000", period:"7", periodMonths:"7", discount:"12,100", basic:"9,900", p03:"0", p49:"0", p1012:"0"
   },
   "★무약정★ TOP 11GB 기본 (밀리의서재)/19,800원": {
-    noContract:true, name:"TOP 11GB 기본 (밀리의서재)", monthly:"39,600", period:"7", periodMonths:"7", discount:"19,800", basic:"19,800", p03:"0", p49:"0", p1012:"0"
+    noContract:true, monthly:"39,600", period:"7", periodMonths:"7", discount:"19,800", basic:"19,800", p03:"0", p49:"0", p1012:"0"
   }
 };
 function getContractPlanInfo(plan) {
@@ -292,7 +292,8 @@ function deriveContractFields(d) {
     ['contract_plan_name','contract_monthly_fee','contract_period','contract_period_months','contract_discount','contract_basic_payment','contract_penalty_0_3','contract_penalty_4_9','contract_penalty_10_12','contract_subscriber_name','contract_phone','contract_phone_mid','contract_phone_last','contract_join_month','contract_join_day','contract_seller_name'].forEach(k=>d[k]='');
     return d;
   }
-  d.contract_plan_name = info.name;
+  // 1페이지에 출력되는 실제 선택값과 안내서 상품명을 일치시킨다.
+  d.contract_plan_name = String(d.plan ?? '');
   d.contract_monthly_fee = info.monthly;
   // 약정할인(12개월) 영역 값 그대로 출력
   d.contract_period = info.period || '';
@@ -314,13 +315,38 @@ function deriveContractFields(d) {
   return d;
 }
 
+// 약정형/무약정 할인형 공통: 2페이지의 선택 요금제 칸에 1페이지와 같은 전체 이름을 표시한다.
+function drawStandardPlanName(page, font, value) {
+  const t = String(value ?? '');
+  const sx = page.getWidth() / 594.96;
+  const sy = page.getHeight() / 842.04;
+  const maxWidth = 132 * sx;
+  let size = 9.5 * sy;
+  let lines = splitToLinesNoEllipsis(t, font, size, maxWidth).filter(line => line.trim());
+  // 긴 상품명도 두 줄 내에 들어오도록 필요한 경우에만 축소. 생략하지 않는다.
+  while (lines.length > 2 && size > 5 * sy) {
+    size -= 0.25 * sy;
+    lines = splitToLinesNoEllipsis(t, font, size, maxWidth).filter(line => line.trim());
+  }
+  if (lines.length > 2) {
+    size = Math.min(size, maxWidth / Math.max(font.widthOfTextAtSize(t, 1), 0.001));
+    lines = [t];
+  }
+  const baseline = lines.length === 2 ? 239.4 : 244.8;
+  lines.forEach((line, i) => {
+    const text = line.trim();
+    page.drawText(text, { x:95*sx-font.widthOfTextAtSize(text,size)/2,
+      y:page.getHeight()-(baseline+i*10.8)*sy, size, font, color:rgb(0,0,0) });
+  });
+}
+
 // 무약정 할인형은 기존 12개월 약정용 좌표와 섞지 않고 2페이지의 해당 칸만 채운다.
 const NO_CONTRACT_SUMMARY_KEYS = new Set([
-  'contract_plan_name', 'contract_monthly_fee', 'contract_period', 'contract_period_months',
+  'contract_monthly_fee', 'contract_period', 'contract_period_months',
   'contract_discount', 'contract_basic_payment', 'contract_penalty_0_3',
   'contract_penalty_4_9', 'contract_penalty_10_12'
 ]);
-function drawNoContractSummary(page, koreanFont, numericFont, data) {
+function drawNoContractSummary(page, numericFont, data) {
   // 현재 A4 원본 2페이지의 물리 좌표(pt, 위쪽 원점). 기존 매핑/약정형은 변경하지 않는다.
   const sx = page.getWidth() / 594.96;
   const sy = page.getHeight() / 842.04;
@@ -334,7 +360,6 @@ function drawNoContractSummary(page, koreanFont, numericFont, data) {
   page.drawRectangle({ x:316.5*sx, y:page.getHeight()-225.9*sy,
     width:20.7*sx, height:10.0*sy, color:rgb(0.871,0.922,0.969), borderWidth:0 });
   center(data.contract_period_months, 330, 223.9, numericFont, 10, 18);
-  center(data.contract_plan_name, 95, 244.8, koreanFont, 9.5, 132);
   center(data.contract_monthly_fee, 221, 244.8, numericFont, 10, 70);
   center(data.contract_discount, 341.5, 244.8, numericFont, 10, 73);
   center(data.contract_basic_payment, 484, 244.8, numericFont, 11, 92);
@@ -475,6 +500,7 @@ exports.handler = async (event) => {
     const v = data[key];
     (spots||[]).forEach(s => {
       if (!isContractPlan && (s.p||1) === 2) return; // 제거된 2페이지 좌표는 출력 금지
+      if ((s.p||1) === 2 && key === 'contract_plan_name') return; // 공통 상품명 렌더링에서 한 번만 출력
       if (data.__is_no_contract_plan && (s.p||1) === 2 && NO_CONTRACT_SUMMARY_KEYS.has(key)) return;
       if ((s.p||1) > pdfDoc.getPageCount()) return;
       const page = pdfDoc.getPage((s.p||1)-1);
@@ -503,8 +529,10 @@ exports.handler = async (event) => {
     });
   }
 
-  if (data.__is_no_contract_plan && pdfDoc.getPageCount() >= 2) {
-    drawNoContractSummary(pdfDoc.getPage(1), malgun, helv, data);
+  if (isContractPlan && pdfDoc.getPageCount() >= 2) {
+    const noticePage = pdfDoc.getPage(1);
+    drawStandardPlanName(noticePage, malgun, data.contract_plan_name);
+    if (data.__is_no_contract_plan) drawNoContractSummary(noticePage, helv, data);
   }
 
   for (const [comp, spots] of Object.entries(mapping.checkbox || {})) {
